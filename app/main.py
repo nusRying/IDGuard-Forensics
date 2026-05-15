@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from typing import List
 from app.schemas import VerificationResponse, BulkVerificationResponse
 from app.pipeline import process_image
+from app.core.admin import get_current_settings, calibrate_system, train_system
+from pydantic import BaseModel
 import io
 from PIL import Image
 import logging
@@ -66,3 +68,30 @@ async def verify_id_bulk(files: List[UploadFile] = File(...)):
         results.append(result)
     
     return BulkVerificationResponse(results=results)
+
+class CalibrateRequest(BaseModel):
+    directory_path: str
+
+class TrainRequest(BaseModel):
+    genuine_dir: str
+    spoof_dir: str
+
+@app.get("/admin/settings")
+async def api_get_settings():
+    return get_current_settings()
+
+@app.post("/admin/calibrate")
+async def api_calibrate(req: CalibrateRequest):
+    try:
+        return calibrate_system(req.directory_path)
+    except Exception as e:
+        logger.exception("Calibration Error")
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/admin/train")
+async def api_train(req: TrainRequest):
+    try:
+        return train_system(req.genuine_dir, req.spoof_dir)
+    except Exception as e:
+        logger.exception("Training Error")
+        raise HTTPException(status_code=400, detail=str(e))
