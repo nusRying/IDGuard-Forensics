@@ -21,6 +21,8 @@ test_id.jpg
 id_front.jpg
 backend.log
 app_debug.log
+jd.md
+*.pdf
 
 # Node
 node_modules/
