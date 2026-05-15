@@ -32,22 +32,22 @@ The engine runs a parallel pipeline of 5 specialized filters. You can choose bet
 
 ---
 
-## 🎓 Training Your Own Model
+## 🎓 Training Your Own Model (Hybrid Intelligence)
 
-Other users can improve the decision logic by training a custom classifier on their own dataset (folders of `genuine` and `spoof` images).
+You can improve the decision logic by training a custom classifier on your own dataset (folders of `genuine` and `spoof` images). This can be done via the CLI or directly in the Dashboard.
 
-### 1. Prepare Data
-Organize your images into two directories:
-- `data/genuine/`: High-quality, authentic captures.
-- `data/spoof/`: Screen recaptures, printed copies, and altered IDs.
+### Via Dashboard UI (Recommended)
+1. Open the dashboard (`http://localhost:5173`) and navigate to the **Settings & Training** tab.
+2. Under "Train Custom Classifier", input the local paths to your `Genuine` and `Spoof` image folders.
+3. Click **Train & Deploy Model**. The UI will display a success message and update the Model Status indicator once the Random Forest model is active.
 
-### 2. Run Training
+### Via CLI
 ```bash
 python -m scripts.train --genuine path/to/genuine --spoof path/to/spoof
 ```
 
-### 3. Deployment
-The script will save a `classifier.pkl` in `app/models/`. The API will automatically detect this file and switch from heuristic weighting to ML-based trust scoring.
+### Deployment
+Once trained, a `classifier.pkl` is saved in `app/models/`. The API will automatically detect this file and switch from heuristic weighting to ML-based trust scoring.
 
 ---
 
@@ -94,17 +94,26 @@ npm run dev
 
 ## 📈 Calibration & Tuning
 
-Every camera sensor and lighting environment is different. If you encounter false positives, adjust the sensitivity in `app/core/config.py`:
+Every camera sensor and lighting environment is different. If you encounter false positives, you can auto-tune the sensitivity thresholds against a folder of genuine IDs.
 
+### Via Dashboard UI (Recommended)
+1. Navigate to the **Settings & Training** tab in the dashboard.
+2. Enter the local path to a folder containing genuine, high-quality ID images under "Auto Calibration".
+3. Click **Run Auto-Calibration**. The backend will analyze the images, determine the optimal thresholds for your specific hardware, and instantly update the `app/core/config.py` file. The new multipliers will appear on screen.
+
+### Via CLI
+You can use the diagnostic tool to analyze your dataset:
+```bash
+python scripts/calibrate.py --input path/to/your/images --tune
+```
+(Note: Omitting `--tune` will just run a diagnostic without overwriting settings).
+
+### Manual Tuning
+If you prefer manual control, adjust the constants in `app/core/config.py`:
 ```python
 # app/core/config.py
 SCREEN_ENERGY_MULTIPLIER = 400  # Adjust for digital screen sensitivity
 PRINT_MAX_HIST_MULTIPLIER = 40   # Adjust for print artifact detection
-```
-
-You can use the diagnostic tool to analyze your dataset:
-```bash
-python scripts/calibrate.py --input path/to/your/images
 ```
 
 ---
