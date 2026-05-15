@@ -25,15 +25,29 @@ Detailed breakdowns for every forensic marker, providing a transparent trust sco
 
 ## 🧠 The Forensic Ensemble
 
-The engine runs a parallel pipeline of 5 specialized filters, each targeting a specific fraud vector:
+The engine runs a parallel pipeline of 5 specialized filters. You can choose between two decision-making modes:
 
-| Filter | Methodology | Target |
-| :--- | :--- | :--- |
-| **Digital Screen** | 2D Fast Fourier Transform (FFT) | Detects Moiré patterns and pixel-grid artifacts from monitors. |
-| **Print Media** | Local Binary Patterns (LBP) | Identifies halftone patterns and inkjet/laser texture signatures. |
-| **Tamper Detection** | Error Level Analysis (ELA) | Highlights inconsistent JPEG compression blocks from digital editing. |
-| **AI Alteration** | PRNU + Frequency Analysis | Detects GAN-generated artifacts and sensor noise inconsistencies. |
-| **Live Interaction** | YOLOv8 Object Detection | Verifies physical handling (hands/persons) to ensure real-time capture. |
+1.  **Heuristic Mode (Default)**: Uses calibrated manual weights in `app/core/config.py`.
+2.  **ML Classifier Mode**: Uses a trained Random Forest model to predict the probability of authenticity based on filter outputs.
+
+---
+
+## 🎓 Training Your Own Model
+
+Other users can improve the decision logic by training a custom classifier on their own dataset (folders of `genuine` and `spoof` images).
+
+### 1. Prepare Data
+Organize your images into two directories:
+- `data/genuine/`: High-quality, authentic captures.
+- `data/spoof/`: Screen recaptures, printed copies, and altered IDs.
+
+### 2. Run Training
+```bash
+python -m scripts.train --genuine path/to/genuine --spoof path/to/spoof
+```
+
+### 3. Deployment
+The script will save a `classifier.pkl` in `app/models/`. The API will automatically detect this file and switch from heuristic weighting to ML-based trust scoring.
 
 ---
 
