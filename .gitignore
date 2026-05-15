@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+build/
+dist/
+*.log
+
+# Models
+app/models/
+*.pt
+*.pth
+*.onnx
+
+# Data
+test_id.jpg
+id_front.jpg
+backend.log
+app_debug.log
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.env
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
